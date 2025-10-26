@@ -1,0 +1,131 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { Coffee, CloudSun, Cloud, Moon, CalendarDays, Quote, Settings, MapPin } from "lucide-react";
+
+const pinkPurpleGradient =
+  "bg-[radial-gradient(circle_at_20%_20%,rgba(255,182,193,0.7)_0%,transparent_50%),radial-gradient(circle_at_80%_80%,rgba(186,85,211,0.6)_0%,transparent_50%)]";
+
+const shimmerText =
+  "bg-gradient-to-r from-pink-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-[shimmer_3s_infinite]";
+
+function formatTime(date, use24h) {
+  const opts = use24h
+    ? { hour: "2-digit", minute: "2-digit", hour12: false }
+    : { hour: "numeric", minute: "2-digit", hour12: true };
+  return new Intl.DateTimeFormat([], opts).format(date);
+}
+
+function pickIcon(condition) {
+  if (!condition) return <Cloud className="w-5 h-5" />;
+  const c = condition.toLowerCase();
+  if (c.includes("sun") || c.includes("clear")) return <CloudSun className="w-5 h-5" />;
+  if (c.includes("cloud")) return <Cloud className="w-5 h-5" />;
+  if (c.includes("night") || c.includes("moon")) return <Moon className="w-5 h-5" />;
+  return <Cloud className="w-5 h-5" />;
+}
+
+export default function CozyTeaWidget({
+  name = "Bestie",
+  location = "Somewhere Cozy",
+  temperature = 68,
+  condition = "Partly Cloudy",
+  quote = { text: "Slow is still forward.", author: "— Pocket Bestie" },
+}) {
+  const [now, setNow] = useState(new Date());
+  const [use24h, setUse24h] = useState(false);
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(t);
+  }, []);
+
+  const timeStr = useMemo(() => formatTime(now, use24h), [now, use24h]);
+
+  return (
+    <div className={`min-h-screen w-full flex items-center justify-center p-4 sm:p-8 ${pinkPurpleGradient} bg-stone-50 dark:bg-stone-900 transition-colors`}>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="relative w-full max-w-md"
+      >
+        <div className="relative overflow-hidden rounded-2xl shadow-xl ring-1 ring-black/5 dark:ring-white/5 backdrop-blur bg-white/70 dark:bg-stone-800/60">
+          <div className="flex items-center justify-between p-4">
+            <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
+              <Coffee className="w-5 h-5" />
+              <span className={shimmerText}>Cozy Mode</span>
+            </div>
+            <button
+              onClick={() => setUse24h((v) => !v)}
+              className="text-xs px-2 py-1 rounded-full bg-stone-900/5 dark:bg-white/10 hover:bg-stone-900/10 dark:hover:bg-white/20 text-stone-700 dark:text-stone-200 transition"
+            >
+              {use24h ? "12h" : "24h"}
+            </button>
+          </div>
+
+          <div className="p-6 sm:p-8">
+            <div className="space-y-1">
+              <p className="text-sm tracking-wide text-stone-500 dark:text-stone-400 flex items-center gap-2">
+                <CalendarDays className="w-4 h-4" />
+                {now.toLocaleDateString(undefined, {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </p>
+              <h1 className={`text-2xl sm:text-3xl font-semibold ${shimmerText}`}>
+                good {now.getHours() < 12 ? "morning" : now.getHours() < 18 ? "afternoon" : "evening"}, {name}
+              </h1>
+              <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
+                <MapPin className="w-4 h-4" />
+                <span className="text-sm">{location}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="col-span-2 rounded-2xl p-6 ring-1 ring-black/5 dark:ring-white/5 bg-pink-50/70 dark:bg-purple-900/40">
+                <div className={`text-5xl sm:text-6xl font-light tabular-nums ${shimmerText}`}>
+                  {timeStr}
+                </div>
+                <div className="mt-1 text-sm text-stone-500 dark:text-stone-400">local time</div>
+              </div>
+              <div className="rounded-2xl p-6 ring-1 ring-black/5 dark:ring-white/5 bg-purple-50/70 dark:bg-stone-900/40">
+                <div className="flex items-center gap-2 text-stone-700 dark:text-stone-100">
+                  {pickIcon(condition)}
+                  <span className="text-lg font-medium">{Math.round(temperature)}°</span>
+                </div>
+                <div className="text-sm text-stone-500 dark:text-stone-400">{condition}</div>
+              </div>
+            </div>
+
+            <div className="mt-6 rounded-2xl p-5 ring-1 ring-black/5 dark:ring-white/5 bg-white/70 dark:bg-stone-900/40">
+              <div className="flex items-start gap-2">
+                <Quote className="w-4 h-4 mt-1 text-pink-400" />
+                <div>
+                  <p className="text-stone-700 dark:text-stone-100 leading-relaxed">{quote?.text}</p>
+                  {quote?.author && (
+                    <p className="text-sm text-stone-400 mt-1">{quote.author}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
+            <span>
+              handcrafted with <span className="text-pink-500">♥</span> & tea
+            </span>
+            <span className={shimmerText}>v1.2</span>
+          </div>
+        </div>
+      </motion.div>
+
+      <style jsx>{`
+        @keyframes shimmer {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
